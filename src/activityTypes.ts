@@ -1,6 +1,8 @@
 // Single source of truth for activity types. Forms, calendar colours and the
 // summary view are all generated from this file. Field titles are placeholders.
 
+import { horseLabel, type Subject } from './horses';
+
 export type FieldDef = {
   key: string;
   label: string;
@@ -27,7 +29,8 @@ export type ActivityType =
   | 'observation'
   | 'other'
   | 'weight'
-  | 'delivery';
+  | 'delivery'
+  | 'land';
 
 export const ACTIVITY_TYPES: Record<ActivityType, ActivityTypeDef> = {
   ride: {
@@ -44,7 +47,7 @@ export const ACTIVITY_TYPES: Record<ActivityType, ActivityTypeDef> = {
     ],
   },
   feed: {
-    label: 'Feed / routine',
+    label: 'Feed',
     color: '#6e816dff',
     fields: [
       { key: 'change', label: 'Change type', input: 'select', options: ['Feed', 'Grazing', 'Hay', 'Routine'] },
@@ -130,9 +133,51 @@ export const ACTIVITY_TYPES: Record<ActivityType, ActivityTypeDef> = {
       { key: 'notes', label: 'Notes', input: 'textarea' },
     ],
   },
+  land: {
+    label: 'Land',
+    color: '#cfe8c4',
+    fields: [
+      {
+        key: 'task',
+        label: 'Task',
+        input: 'select',
+        options: [
+          'Muck',
+          'Re-seed',
+          'Mow',
+          'Hay delivery',
+          'Spray',
+          'Aerate',
+          'Moved fields',
+          'Fertilise',
+          'Mulch',
+          'Season review',
+          'Other',
+        ],
+      },
+      { key: 'location', label: 'Location', input: 'text' },
+      { key: 'notes', label: 'Notes', input: 'textarea' },
+      { key: 'file', label: 'File upload', input: 'image' },
+    ],
+  },
 };
 
 export const ACTIVITY_TYPE_KEYS = Object.keys(ACTIVITY_TYPES) as ActivityType[];
+
+/** Types offered in the activity type picker. Land is chosen via the Land option instead. */
+export const PICKABLE_ACTIVITY_TYPE_KEYS = ACTIVITY_TYPE_KEYS.filter((k) => k !== 'land');
+
+/**
+ * Label for an activity in the calendar and headings, e.g. "Farrier · Gem".
+ * Land shows its chosen task instead of a horse, e.g. "Land · Mow".
+ */
+export function activityTitle(type: ActivityType, horses: Subject[], data: Record<string, string | number> = {}): string {
+  if (type === 'land') {
+    const task = data.task;
+    return task ? `${ACTIVITY_TYPES.land.label} · ${task}` : ACTIVITY_TYPES.land.label;
+  }
+  return `${ACTIVITY_TYPES[type].label} · ${horseLabel(horses)}`;
+}
 
 /** Types that usually apply to both horses, so the horse picker defaults to Both. */
 export const SHARED_ACTIVITY_TYPES: ActivityType[] = [

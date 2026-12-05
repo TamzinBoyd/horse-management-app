@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import {
   ACTIVITY_TYPES,
-  ACTIVITY_TYPE_KEYS,
+  PICKABLE_ACTIVITY_TYPE_KEYS,
   SHARED_ACTIVITY_TYPES,
   type ActivityType,
 } from '../activityTypes';
 import { addActivity, type ActivityValues } from '../data/activities';
-import { horsesFromChoice, type HorseChoice } from '../horses';
+import { HORSE_IDS, LAND, horsesFromChoice, type HorseChoice } from '../horses';
+
+const LOG_HORSE_OPTIONS: HorseChoice[] = [...HORSE_IDS, 'both', LAND];
 import { DynamicForm } from './DynamicForm';
 import { HorsePicker } from './HorsePicker';
 
@@ -37,6 +39,13 @@ export function LogNewModal({ initialDate, onClose }: Props) {
     setType(k);
     // Shared types default to Both, unless a horse was already picked.
     if (horse === null && SHARED_ACTIVITY_TYPES.includes(k)) setHorse('both');
+  }
+
+  function chooseHorse(choice: HorseChoice) {
+    setHorse(choice);
+    // Land has its own form, so picking it sets the type and skips the type picker.
+    if (choice === LAND) setType(LAND);
+    else if (type === LAND) setType(null);
   }
 
   async function handleSave(values: ActivityValues) {
@@ -70,30 +79,32 @@ export function LogNewModal({ initialDate, onClose }: Props) {
 
         {step === 1 && (
           <div className="step">
-            <HorsePicker value={horse} onChange={setHorse} />
+            <HorsePicker value={horse} onChange={chooseHorse} options={LOG_HORSE_OPTIONS} />
 
             <div className="field">
               <label htmlFor="log-date">Date</label>
               <input id="log-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
 
-            <fieldset className="field">
-              <legend>Activity type</legend>
-              <div className="chip-group activity-modal">
-                {ACTIVITY_TYPE_KEYS.map((k) => (
-                  <button
-                    type="button"
-                    key={k}
-                    className="chip"
-                    aria-pressed={type === k}
-                    style={{ background: ACTIVITY_TYPES[k].color }}
-                    onClick={() => chooseType(k)}
-                  >
-                    {ACTIVITY_TYPES[k].label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            {horse !== LAND && (
+              <fieldset className="field">
+                <legend>Activity type</legend>
+                <div className="chip-group activity-modal">
+                  {PICKABLE_ACTIVITY_TYPE_KEYS.map((k) => (
+                    <button
+                      type="button"
+                      key={k}
+                      className="chip"
+                      aria-pressed={type === k}
+                      style={{ background: ACTIVITY_TYPES[k].color }}
+                      onClick={() => chooseType(k)}
+                    >
+                      {ACTIVITY_TYPES[k].label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
             <div className="form-actions">
               <button

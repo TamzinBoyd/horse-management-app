@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
-import { ACTIVITY_TYPES } from '../activityTypes';
+import { ACTIVITY_TYPES, activityTitle } from '../activityTypes';
 import {
   deleteActivity,
   subscribeActivity,
@@ -9,7 +9,14 @@ import {
   type Activity,
   type ActivityValues,
 } from '../data/activities';
-import { choiceFromHorses, horseLabel, horsesFromChoice, type HorseChoice } from '../horses';
+import {
+  HORSE_IDS,
+  LAND,
+  choiceFromHorses,
+  horseLabel,
+  horsesFromChoice,
+  type HorseChoice,
+} from '../horses';
 import { DynamicForm } from '../components/DynamicForm';
 import { HorsePicker } from '../components/HorsePicker';
 
@@ -82,7 +89,7 @@ export function ActivityPage() {
       <div className="card">
         <div className="activity-title">
           <span className="type-badge" style={{ background: def.color }}>
-            {def.label} · {horseLabel(activity.horses)}
+            {activityTitle(activity.type, activity.horses, activity.data)}
           </span>
           {!editing && <span className="muted">{format(parseISO(activity.date), 'EEEE d MMMM yyyy')}</span>}
         </div>
@@ -99,7 +106,12 @@ export function ActivityPage() {
             onCancel={() => setEditing(false)}
             header={
               <>
-                <HorsePicker value={editHorse} onChange={setEditHorse} />
+                <HorsePicker
+                  value={editHorse}
+                  onChange={setEditHorse}
+                  // A Land entry can only be Land, and a horse entry can't become Land.
+                  options={activity.type === 'land' ? [LAND] : [...HORSE_IDS, 'both']}
+                />
                 <div className="field">
                   <label htmlFor="edit-date">Date</label>
                   <input id="edit-date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />

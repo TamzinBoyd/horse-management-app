@@ -4,12 +4,12 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { type DateClickArg } from '@fullcalendar/interaction';
 import type { EventClickArg, EventInput } from '@fullcalendar/core';
-import { ACTIVITY_TYPES, ACTIVITY_TYPE_KEYS } from '../activityTypes';
+import { ACTIVITY_TYPES, ACTIVITY_TYPE_KEYS, activityTitle } from '../activityTypes';
 import { subscribeActivities, type Activity } from '../data/activities';
-import { HORSE_IDS, HORSES, horseLabel, type HorseId } from '../horses';
+import { CHOICE_LABELS, HORSE_IDS, LAND, type Subject } from '../horses';
 import { LogNewModal } from '../components/LogNewModal';
 
-type Filter = 'all' | HorseId;
+type Filter = 'all' | Subject;
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export function HomePage() {
         .filter((a) => filter === 'all' || a.horses.includes(filter))
         .map((a) => ({
           id: a.id,
-          title: `${ACTIVITY_TYPES[a.type].label} · ${horseLabel(a.horses)}`,
+          title: activityTitle(a.type, a.horses, a.data),
           start: a.date,
           allDay: true,
           backgroundColor: ACTIVITY_TYPES[a.type].color,
@@ -43,7 +43,7 @@ export function HomePage() {
     setLogOpen(true);
   }
 
-  const filters: Filter[] = ['all', ...HORSE_IDS];
+  const filters: Filter[] = ['all', ...HORSE_IDS, LAND];
 
   return (
     <div className="home">
@@ -59,7 +59,7 @@ export function HomePage() {
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
           >
-            {f === 'all' ? 'All' : HORSES[f].label}
+            {f === 'all' ? 'All' : CHOICE_LABELS[f]}
           </button>
         ))}
       </div>

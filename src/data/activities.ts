@@ -11,7 +11,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import type { ActivityType } from '../activityTypes';
-import { HORSE_IDS, type HorseId } from '../horses';
+import { HORSE_IDS, type Subject } from '../horses';
 
 export type ActivityValues = Record<string, string | number>;
 
@@ -20,8 +20,8 @@ export type Activity = {
   /** ISO date, YYYY-MM-DD */
   date: string;
   type: ActivityType;
-  /** Which horses this activity is for. Older entries without this field count as both. */
-  horses: HorseId[];
+  /** Which horses (or the land) this activity is for. Older entries without this field count as both horses. */
+  horses: Subject[];
   data: ActivityValues;
 };
 
@@ -69,7 +69,7 @@ export function subscribeActivity(
 export async function addActivity(
   date: string,
   type: ActivityType,
-  horses: HorseId[],
+  horses: Subject[],
   data: ActivityValues,
 ) {
   await addDoc(collection(getDb(), COLLECTION), {
@@ -84,7 +84,7 @@ export async function addActivity(
 export async function updateActivity(
   id: string,
   date: string,
-  horses: HorseId[],
+  horses: Subject[],
   data: ActivityValues,
 ) {
   await updateDoc(doc(getDb(), COLLECTION, id), {

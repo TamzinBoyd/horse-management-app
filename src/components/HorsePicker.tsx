@@ -1,12 +1,13 @@
-import { HORSE_IDS, HORSES, type HorseChoice } from '../horses';
+import { CHOICE_LABELS, type HorseChoice } from '../horses';
 
 type Props = {
   value: HorseChoice | null;
   onChange: (choice: HorseChoice) => void;
+  /** Which choices to offer. */
+  options: HorseChoice[];
 };
 
-export function HorsePicker({ value, onChange }: Props) {
-  const options: HorseChoice[] = [...HORSE_IDS, 'both'];
+export function HorsePicker({ value, onChange, options }: Props) {
   return (
     <fieldset className="field">
       <legend>Horse</legend>
@@ -19,7 +20,7 @@ export function HorsePicker({ value, onChange }: Props) {
             aria-pressed={value === o}
             onClick={() => onChange(o)}
           >
-            {o === 'both' ? 'Both' : HORSES[o].label}
+            {CHOICE_LABELS[o]}
           </button>
         ))}
       </div>

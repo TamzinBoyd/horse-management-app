@@ -75,7 +75,7 @@ export function ActivityPage() {
     <div className="activity-page">
       <div className="page-header">
         <Link to="/" className="back-link">
-          ← Calendar
+          Back to calendar
         </Link>
       </div>
 

@@ -75,21 +75,13 @@ function AuthGate() {
 
   return (
     <>
-      <div className="card">
-        <p>
-          Signed in as: <strong>{user.email}</strong>
-  {user.uid} - id here
-
-        </p>
-        <button onClick={handleSignOut}>
-          Sign out
-        </button>
-      </div>
-
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/activity/:id" element={<ActivityPage />} />
       </Routes>
+      <button onClick={handleSignOut}>
+        Sign out
+      </button>
     </>
   );
 }

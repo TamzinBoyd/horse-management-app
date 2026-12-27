@@ -78,7 +78,7 @@ function AuthGate() {
       <div className="card">
         <p>
           Signed in as: <strong>{user.email}</strong>
-  console.log({user.uid})
+  {user.uid} - id here
 
         </p>
         <button onClick={handleSignOut}>
